@@ -1,0 +1,60 @@
+# ── Experiment Configuration ──
+# Reproduces ML attack evaluation from Kumar et al. (2026)
+
+seed: 42
+
+puf:
+  n_bits: 16                # Challenge bit length (paper uses 16-bit LFSR)
+  n_instances: 10           # PUF instances to average results over
+  noisiness: 0.05           # Gaussian noise level (0 = noiseless)
+  weight_sigma: 1.0         # Std dev for weight vector initialization
+
+recomposition:
+  or_count: 2               # Number of APUFs in OR (MAX) module
+  and_count: 2              # Number of APUFs in AND (MIN) module
+  xor_count: 2              # Number of APUFs in XOR module
+
+dataset:
+  sizes: [5000, 10000, 50000, 100000]
+  challenge_mode: "lfsr"    # "random" or "lfsr"
+  lfsr_taps: [16, 14, 13, 11]  # Feedback polynomial x^16+x^14+x^13+x^11+1
+  lfsr_seed: 0xACE1         # Initial LFSR state
+  train_ratio: 0.8
+
+attacks:
+  models:
+    - lr          # Logistic Regression
+    - svm         # Support Vector Machine (RBF kernel)
+    - dt          # Decision Tree
+    - rf          # Random Forest
+    - knn         # K-Nearest Neighbors
+    - mlp         # Multi-Layer Perceptron / DNN
+    - gbm         # Gradient Boosting Machine
+    - adaboost    # AdaBoost
+
+  # MLP / DNN hyperparameters
+  mlp:
+    hidden_layers: [64, 64, 32]
+    epochs: 50
+    batch_size: 256
+    learning_rate: 0.001
+
+  # SVM
+  svm:
+    kernel: "rbf"
+    C: 10.0
+
+  # Random Forest
+  rf:
+    n_estimators: 100
+    max_depth: null
+
+  # KNN
+  knn:
+    n_neighbors: 5
+
+output:
+  dir: "results"
+  save_dataset: true
+  save_plots: true
+  plot_format: "png"
